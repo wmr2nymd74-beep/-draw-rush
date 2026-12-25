@@ -332,3 +332,149 @@ function connect(){
 connect();
 })();
 </script>
+<script>
+(function(){
+let audio;
+let enabled = true;
+let started = false;
+let noteIndex = 0;
+let lastSecond = "";
+let lastRound = "";
+
+const melody = [
+261.63,329.63,392,329.63,
+293.66,349.23,440,349.23,
+329.63,392,493.88,392,
+293.66,349.23,440,349.23
+];
+
+function tone(freq,duration,volume,type){
+if(!enabled || !audio ||
+audio.state !== "running") return;
+
+const osc = audio.createOscillator();
+const gain = audio.createGain();
+const now = audio.currentTime;
+
+osc.type = type || "sine";
+osc.frequency.value = freq;
+
+gain.gain.setValueAtTime(0.001,now);
+gain.gain.exponentialRampToValueAtTime(
+volume,now+0.02);
+gain.gain.exponentialRampToValueAtTime(
+0.001,now+duration);
+
+osc.connect(gain);
+gain.connect(audio.destination);
+
+osc.start(now);
+osc.stop(now+duration+0.02);
+}
+
+function music(){
+if(!started || !enabled) return;
+tone(melody[noteIndex%melody.length],
+0.28,0.035,"sine");
+
+if(noteIndex%4===0){
+tone(melody[noteIndex%melody.length]/2,
+0.45,0.025,"triangle");
+}
+
+noteIndex++;
+}
+
+function victory(){
+[523.25,659.25,783.99,1046.5]
+.forEach((freq,i)=>{
+setTimeout(()=>{
+tone(freq,0.35,0.12,"triangle");
+},i*130);
+});
+}
+
+const soundButton=document.createElement("button");
+soundButton.textContent="🔊 Son activé";
+soundButton.style.cssText=
+"width:auto;padding:8px 12px;font-size:12px;"+
+"background:#ffffff18;color:white;"+
+"border:1px solid #ffffff30;";
+
+document.querySelector("header")
+.appendChild(soundButton);
+
+async function unlock(){
+if(!audio){
+const AC=window.AudioContext ||
+window.webkitAudioContext;
+if(!AC)return;
+audio=new AC();
+}
+await audio.resume();
+}
+
+soundButton.addEventListener("click",async()=>{
+enabled=!enabled;
+
+soundButton.textContent=enabled
+?"🔊 Son activé"
+:"🔇 Son coupé";
+
+if(enabled)await unlock();
+});
+
+document.getElementById("play")
+.addEventListener("click",async()=>{
+try{
+await unlock();
+started=true;
+}catch(e){}
+});
+
+setInterval(music,320);
+
+setInterval(()=>{
+if(!started)return;
+
+const seconds=document
+.getElementById("time").textContent;
+
+if(seconds!==lastSecond){
+lastSecond=seconds;
+const n=parseInt(seconds);
+
+if(n>=1 && n<=5){
+tone(880,0.12,0.08,"triangle");
+}
+}
+
+const round=document
+.getElementById("round").textContent;
+
+if(round!==lastRound){
+lastRound=round;
+tone(440,0.15,0.07,"triangle");
+
+setTimeout(()=>{
+tone(660,0.2,0.07,"triangle");
+},150);
+}
+},100);
+
+const statusElement=document
+.getElementById("status");
+
+new MutationObserver(()=>{
+if(statusElement.textContent
+.includes("Bravo")){
+victory();
+}
+}).observe(statusElement,{
+childList:true,
+characterData:true,
+subtree:true
+});
+
+})();
+</script>
