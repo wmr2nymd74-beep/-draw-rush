@@ -478,3 +478,39 @@ subtree:true
 
 })();
 </script>
+<script>
+(function(){
+const originalRAF = window.requestAnimationFrame.bind(window);
+
+window.requestAnimationFrame = function(callback){
+return originalRAF(function(now){
+if(callback.name === "tick" && active && running){
+if(!callback.firstTime){
+callback.firstTime = now;
+}
+callback(callback.firstTime + (now - callback.firstTime) * 2);
+}else{
+callback(now);
+}
+});
+};
+
+const timer = document.getElementById("time");
+timer.textContent = "15 s";
+
+new MutationObserver(()=>{
+if(timer.textContent === "30 s"){
+timer.textContent = "15 s";
+}else{
+const seconds = parseInt(timer.textContent);
+if(seconds > 15){
+timer.textContent = Math.ceil(seconds / 2) + " s";
+}
+}
+}).observe(timer,{
+childList:true,
+characterData:true,
+subtree:true
+});
+})();
+</script>
