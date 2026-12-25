@@ -514,3 +514,86 @@ subtree:true
 });
 })();
 </script>
+<script>
+(function(){
+window.requestAnimationFrame =
+function(callback){
+return window.webkitRequestAnimationFrame(
+function(now){
+if(callback.name === "tick"){
+if(!callback.startTime){
+callback.startTime = now;
+}
+callback(
+callback.startTime +
+(now-callback.startTime)*2
+);
+}else{
+callback(now);
+}
+});
+};
+
+startRound = function(){
+if(!running)return;
+
+cancelAnimationFrame(frame);
+clearTimeout(next);
+
+if(!bag.length)shuffle();
+
+current=bag.pop();
+number++;
+active=true;
+
+roundText.textContent="MANCHE "+number;
+statusText.textContent="Quel est ce dessin ?";
+timeText.textContent="15 s";
+bar.style.width="100%";
+
+board.innerHTML="";
+
+const path=document.createElementNS(
+"http://www.w3.org/2000/svg","path"
+);
+
+path.setAttribute("d",current[1]);
+path.setAttribute("fill","none");
+path.setAttribute("stroke","#242039");
+path.setAttribute("stroke-width","3.5");
+path.setAttribute("stroke-linecap","round");
+path.setAttribute("stroke-linejoin","round");
+
+board.appendChild(path);
+
+const length=path.getTotalLength();
+
+path.style.strokeDasharray=length+" "+length;
+path.style.strokeDashoffset=length;
+
+const start=performance.now();
+
+function drawFrame(now){
+if(!active||!running)return;
+
+const elapsed=now-start;
+const progress=Math.min(elapsed/15000,1);
+const remaining=Math.max(0,15-elapsed/1000);
+
+path.style.strokeDashoffset=length*(1-progress);
+timeText.textContent=Math.ceil(remaining)+" s";
+bar.style.width=(remaining/15*100)+"%";
+
+if(remaining<=0){
+finish(null);
+}else{
+frame=requestAnimationFrame(drawFrame);
+}
+}
+
+frame=requestAnimationFrame(drawFrame);
+};
+
+document.getElementById("time").textContent="15 s";
+})();
+</script>
