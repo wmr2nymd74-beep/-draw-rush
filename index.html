@@ -3,60 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DRAW RUSH</title>
+<title>DRAW RUSH LIVE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#392568,#101020 65%);color:white;font-family:Arial,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at top,#392568,#101020 70%);color:white;font-family:Arial,sans-serif;min-height:100vh}
 main{max-width:480px;margin:auto;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:35px;margin:12px 0;letter-spacing:-2px}
+h1{font-size:38px;margin:12px 0;letter-spacing:-2px}
 h1 span{color:#b4ff78}
 .badge{background:#ffffff18;border:1px solid #ffffff30;border-radius:20px;padding:8px;font-size:11px}
 .card{background:#ffffff09;border:1px solid #ffffff22;border-radius:24px;padding:16px;margin:14px 0}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
 #time{font-size:32px;color:#b4ff78}
-.track{height:7px;background:#ffffff20;border-radius:10px;margin:12px 0;overflow:hidden}
+.track{height:8px;background:#ffffff20;border-radius:10px;margin:12px 0;overflow:hidden}
 #bar{height:100%;width:100%;background:linear-gradient(90deg,#a18aff,#b4ff78)}
 svg{width:100%;display:block;background:#fffdf6;border-radius:18px}
-button,input{font:inherit;border:0;border-radius:12px;padding:14px}
-button{background:#b4ff78;color:#162010;font-weight:bold;width:100%;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.5}
-input{width:100%;min-width:0;background:#eeeaff;color:#171527}
-.row{display:flex;gap:8px;margin:10px 0}
-#status{text-align:center;min-height:44px;padding:12px 0;font-weight:bold}
-#send{background:#ac99ff}
+button{font:inherit;border:0;border-radius:14px;padding:16px;background:#b4ff78;color:#162010;font-weight:bold;width:100%;touch-action:manipulation}
+button:disabled{opacity:.6}
+#status{text-align:center;min-height:50px;padding:14px 0;font-weight:bold}
 .score{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff15}
 small{color:#c3b9df}
+footer{text-align:center;padding:10px;color:#a49abb;font-size:12px}
 </style>
 </head>
 <body>
 <main>
-<header><span class="badge">● MODE DÉMO</span><span class="badge">70 DESSINS</span></header>
+<header>
+<span class="badge">● MODE DÉMO</span>
+<span class="badge">70 DESSINS</span>
+</header>
 <h1>DRAW<span>RUSH</span> ✏️</h1>
 <small>Observe. Devine. Gagne.</small>
+
 <section class="card">
-<div class="top"><span id="round">MANCHE —</span><span id="time">30 s</span></div>
+<div class="top">
+<span id="round">MANCHE —</span>
+<span id="time">30 s</span>
+</div>
 <div class="track"><div id="bar"></div></div>
 <svg id="board" viewBox="0 0 200 200"></svg>
 <div id="status">Prêt à jouer ?</div>
-<button id="play">▶ Jouer</button>
+<button id="play">▶ Lancer la partie</button>
 </section>
-<section class="card">
-<b>💬 Commentaires simulés</b>
-<div class="row">
-<input id="name" placeholder="Pseudo">
-<input id="answer" placeholder="Réponse">
-</div>
-<button id="send">Envoyer</button>
-</section>
+
 <section class="card">
 <b>🏆 CLASSEMENT</b>
-<div id="scores"><p>Aucun gagnant pour le moment.</p></div>
+<div id="scores">
+<p>Aucun gagnant pour le moment.</p>
+</div>
 </section>
-<small>DRAW RUSH V3 • Mode simulation</small>
+
+<footer>DRAW RUSH • V3.1</footer>
 </main>
+
 <script>
-var drawings=[
+const drawings=[
 ["maison","M30 90 L100 25 L170 90 M45 80 V170 H155 V80 M85 170 V120 H115 V170 M55 100 H75 V120 H55 Z"],
 ["soleil","M100 60 A40 40 0 1 1 99 60 M100 15 V45 M100 155 V185 M15 100 H45 M155 100 H185 M40 40 L60 60 M140 140 L160 160 M40 160 L60 140 M140 60 L160 40"],
 ["poisson","M30 100 Q85 20 145 100 Q85 180 30 100 Z M145 100 L180 65 V135 Z M55 90 h2"],
@@ -73,7 +74,7 @@ var drawings=[
 ["coeur","M100 55 C20 -10 -10 85 45 125 L100 180 L155 125 C210 85 180 -10 100 55 Z"],
 ["etoile","M100 10 L125 75 L190 75 L140 120 L160 185 L100 145 L40 185 L60 120 L10 75 L75 75 Z"],
 ["tasse","M35 65 H145 V130 Q145 170 90 170 Q35 170 35 130 Z M145 80 Q195 65 180 120 Q170 145 145 130 M65 45 Q50 30 65 15 M105 45 Q90 30 105 15"],
-["lunettes","M15 75 H85 V115 Q50 155 15 115 Z M115 75 H185 V115 Q150 155 115 115 Z M85 90 Q100 70 115 90 M15 75 L5 55 M185 75 L195 55"],
+["lunettes","M15 75 H85 V115 Q50 155 15 115 Z M115 75 H185 V115 Q150 155 115 115 Z M85 90 Q100 70 115 90"],
 ["horloge","M100 15 A85 85 0 1 1 99 15 M100 40 V100 L145 125 M100 25 V35 M100 165 V175 M25 100 H35 M165 100 H175"],
 ["velo","M50 105 a40 40 0 1 0 1 0 M150 105 a40 40 0 1 0 1 0 M50 145 L85 75 L120 145 H50 L140 70 L150 145 M70 75 H100 M140 70 L130 45 H160"],
 ["fusee","M100 10 Q150 65 135 135 H65 Q50 65 100 10 Z M65 100 L30 155 L65 140 M135 100 L170 155 L135 140 M100 50 a18 18 0 1 0 1 0 M80 145 L100 190 L120 145"],
@@ -81,9 +82,9 @@ var drawings=[
 ["nuage","M45 145 Q0 145 15 100 Q20 75 50 75 Q55 20 100 35 Q140 25 150 75 Q195 65 190 110 Q190 145 155 145 Z"],
 ["eclair","M115 10 L35 110 H90 L65 190 L170 75 H110 Z"],
 ["banane","M35 30 Q35 145 165 65 L180 85 Q65 220 20 45 Z M35 30 L30 15 L15 25 L20 45"],
-["carotte","M45 65 Q80 30 115 65 L55 185 Z M75 50 L45 10 M80 50 L90 5 M85 50 L125 15 M60 100 L80 110 M55 130 L70 140"],
+["carotte","M45 65 Q80 30 115 65 L55 185 Z M75 50 L45 10 M80 50 L90 5 M85 50 L125 15 M60 100 L80 110"],
 ["pizza","M25 40 Q100 0 175 40 L100 185 Z M35 55 Q100 25 165 55 M70 75 a10 10 0 1 0 1 0 M120 90 a10 10 0 1 0 1 0 M95 125 a8 8 0 1 0 1 0"],
-["gateau","M30 85 H170 V165 H30 Z M30 110 Q50 140 70 110 Q90 140 110 110 Q130 140 150 110 L170 110 M60 85 V45 H75 V85 M125 85 V45 H140 V85 M67 40 Q50 20 67 10 Q85 20 67 40 M132 40 Q115 20 132 10 Q150 20 132 40"],
+["gateau","M30 85 H170 V165 H30 Z M30 110 Q50 140 70 110 Q90 140 110 110 Q130 140 150 110 L170 110 M60 85 V45 H75 V85 M125 85 V45 H140 V85"],
 ["cadeau","M25 70 H175 V175 H25 Z M15 45 H185 V70 H15 Z M90 45 V175 M110 45 V175 M100 45 C20 50 40 -10 75 20 Z M100 45 C180 50 160 -10 125 20 Z"],
 ["cle","M60 25 a35 35 0 1 0 1 0 M85 85 L175 175 L155 185 L135 165 L120 180 L105 165 L120 150 L70 100"],
 ["cadenas","M40 85 H160 V175 H40 Z M65 85 V55 Q100 -10 135 55 V85 M100 115 a10 10 0 1 0 1 0 M100 135 V150"],
@@ -129,30 +130,37 @@ var drawings=[
 ["gomme","M30 110 L110 30 L170 90 L90 170 Z M65 75 L125 135 M90 170 H175"]
 ];
 
-var board=document.getElementById("board");
-var play=document.getElementById("play");
-var status=document.getElementById("status");
-var time=document.getElementById("time");
-var bar=document.getElementById("bar");
-var round=document.getElementById("round");
-var scores=document.getElementById("scores");
-var bag=[],points={},current=null;
-var running=false,active=false;
-var number=0,frame=0,next=0;
-var ns="http://www.w3.org/2000/svg";
+const board=document.getElementById("board");
+const play=document.getElementById("play");
+const statusText=document.getElementById("status");
+const timeText=document.getElementById("time");
+const bar=document.getElementById("bar");
+const roundText=document.getElementById("round");
+const scores=document.getElementById("scores");
+
+let bag=[];
+let points=Object.create(null);
+let current=null;
+let running=false;
+let active=false;
+let number=0;
+let frame=0;
+let next=0;
 
 function normalize(s){
-return s.toLowerCase().normalize("NFD")
+return String(s).toLowerCase().normalize("NFD")
 .replace(/[\u0300-\u036f]/g,"")
+.replace(/[-']/g," ")
+.trim()
 .replace(/^(un|une|le|la|des)\s+/,"")
-.trim();
+.replace(/\s+/g," ");
 }
 
 function shuffle(){
 bag=drawings.slice();
-for(var i=bag.length-1;i>0;i--){
-var j=Math.floor(Math.random()*(i+1));
-var tmp=bag[i];bag[i]=bag[j];bag[j]=tmp;
+for(let i=bag.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[bag[i],bag[j]]=[bag[j],bag[i]];
 }
 }
 
@@ -160,100 +168,122 @@ function startRound(){
 if(!running)return;
 cancelAnimationFrame(frame);
 clearTimeout(next);
+
 if(!bag.length)shuffle();
+
 current=bag.pop();
 number++;
 active=true;
-round.textContent="MANCHE "+number;
-status.textContent="Quel est ce dessin ?";
+
+roundText.textContent="MANCHE "+number;
+statusText.textContent="Quel est ce dessin ?";
+timeText.textContent="30 s";
+bar.style.width="100%";
+
 board.innerHTML="";
-var path=document.createElementNS(ns,"path");
+
+const path=document.createElementNS(
+"http://www.w3.org/2000/svg","path"
+);
+
 path.setAttribute("d",current[1]);
 path.setAttribute("fill","none");
 path.setAttribute("stroke","#242039");
 path.setAttribute("stroke-width","3.5");
 path.setAttribute("stroke-linecap","round");
 path.setAttribute("stroke-linejoin","round");
+
 board.appendChild(path);
-var length=path.getTotalLength();
+
+const length=path.getTotalLength();
+
 path.style.strokeDasharray=length+" "+length;
 path.style.strokeDashoffset=length;
-var start=performance.now();
+
+const start=performance.now();
 
 function tick(now){
 if(!active||!running)return;
-var elapsed=now-start;
-var progress=Math.min(elapsed/24000,1);
+
+const elapsed=now-start;
+const progress=Math.min(elapsed/24000,1);
+
 path.style.strokeDashoffset=length*(1-progress);
-var remaining=Math.max(0,30-elapsed/1000);
-time.textContent=Math.ceil(remaining)+" s";
+
+const remaining=Math.max(0,30-elapsed/1000);
+
+timeText.textContent=Math.ceil(remaining)+" s";
 bar.style.width=(remaining/30*100)+"%";
+
 if(remaining<=0){
 finish(null);
 }else{
 frame=requestAnimationFrame(tick);
 }
 }
+
 frame=requestAnimationFrame(tick);
 }
 
 function finish(winner){
 if(!active)return;
+
 active=false;
 cancelAnimationFrame(frame);
-var p=board.querySelector("path");
-if(p)p.style.strokeDashoffset=0;
+
+const path=board.querySelector("path");
+if(path)path.style.strokeDashoffset=0;
+
 if(winner){
 points[winner]=(points[winner]||0)+100;
-status.textContent="🎉 Bravo "+winner+" ! +100 points • "+current[0];
+statusText.textContent="🎉 Bravo "+winner+" ! +100 points";
 updateScores();
 }else{
-status.textContent="La réponse était : "+current[0];
+statusText.textContent="La réponse était : "+current[0];
 }
+
 next=setTimeout(startRound,4000);
 }
 
 function updateScores(){
 scores.innerHTML="";
-Object.keys(points).sort(function(a,b){
-return points[b]-points[a];
-}).slice(0,5).forEach(function(name,i){
-var row=document.createElement("div");
+
+Object.keys(points).sort((a,b)=>points[b]-points[a])
+.slice(0,5).forEach((name,i)=>{
+const row=document.createElement("div");
 row.className="score";
-var left=document.createElement("span");
-var right=document.createElement("b");
+
+const left=document.createElement("span");
+const right=document.createElement("b");
+
 left.textContent=(i+1)+". "+name;
 right.textContent=points[name]+" pts";
+
 row.appendChild(left);
 row.appendChild(right);
 scores.appendChild(row);
 });
 }
 
-function submit(){
-if(!active)return;
-var name=document.getElementById("name").value.trim();
-var input=document.getElementById("answer");
-var answer=normalize(input.value);
-if(!name||!answer)return;
-input.value="";
-if(answer===normalize(current[0])){
-finish(name);
-}else{
-status.textContent="Pas encore trouvé ! Continuez…";
-}
+window.receiveComment=function(username,message){
+if(!active||!username||!message)return false;
+
+if(normalize(message)===normalize(current[0])){
+finish(String(username));
+return true;
 }
 
-play.addEventListener("click",function(){
+return false;
+};
+
+play.addEventListener("click",()=>{
 if(running)return;
+
 running=true;
 play.disabled=true;
 play.textContent="● Partie en cours";
+
 startRound();
-});
-document.getElementById("send").addEventListener("click",submit);
-document.getElementById("answer").addEventListener("keydown",function(e){
-if(e.key==="Enter")submit();
 });
 </script>
 </body>
