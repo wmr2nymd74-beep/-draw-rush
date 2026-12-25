@@ -288,3 +288,47 @@ startRound();
 </script>
 </body>
 </html>
+<script>
+(function(){
+const badge = document.querySelector(".badge");
+let socket;
+let retry;
+
+function connect(){
+  badge.textContent = "🟠 Connexion TikTok";
+
+  socket = new WebSocket(
+    "wss://draw-rush-live.yhbnr8c7mj.workers.dev"
+  );
+
+  socket.onmessage = function(event){
+    try {
+      const data = JSON.parse(event.data);
+
+      if(data.type === "connected"){
+        badge.textContent = "🟢 TikTok connecté";
+      }
+
+      if(data.type === "comment"){
+        window.receiveComment(
+          data.username,
+          data.message
+        );
+      }
+    } catch(e){}
+  };
+
+  socket.onerror = function(){
+    badge.textContent = "🔴 TikTok indisponible";
+  };
+
+  socket.onclose = function(){
+    badge.textContent = "🟠 En attente du LIVE";
+    clearTimeout(retry);
+    retry = setTimeout(connect, 15000);
+  };
+}
+
+connect();
+})();
+</script>
