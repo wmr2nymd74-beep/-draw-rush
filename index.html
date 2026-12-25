@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRAW RUSH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#392568,#101020 65%);color:white;font-family:Arial,sans-serif;min-height:100vh}
+main{max-width:480px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:35px;margin:12px 0;letter-spacing:-2px}
+h1 span{color:#b4ff78}
+.badge{background:#ffffff18;border:1px solid #ffffff30;border-radius:20px;padding:8px;font-size:11px}
+.card{background:#ffffff09;border:1px solid #ffffff22;border-radius:24px;padding:16px;margin:14px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+#time{font-size:32px;color:#b4ff78}
+.track{height:7px;background:#ffffff20;border-radius:10px;margin:12px 0;overflow:hidden}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,#a18aff,#b4ff78)}
+svg{width:100%;display:block;background:#fffdf6;border-radius:18px}
+button,input{font:inherit;border:0;border-radius:12px;padding:14px}
+button{background:#b4ff78;color:#162010;font-weight:bold;width:100%;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5}
+input{width:100%;min-width:0;background:#eeeaff;color:#171527}
+.row{display:flex;gap:8px;margin:10px 0}
+#status{text-align:center;min-height:44px;padding:12px 0;font-weight:bold}
+#send{background:#ac99ff}
+.score{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff15}
+small{color:#c3b9df}
+</style>
+</head>
+<body>
+<main>
+<header><span class="badge">● MODE DÉMO</span><span class="badge">70 DESSINS</span></header>
+<h1>DRAW<span>RUSH</span> ✏️</h1>
+<small>Observe. Devine. Gagne.</small>
+<section class="card">
+<div class="top"><span id="round">MANCHE —</span><span id="time">30 s</span></div>
+<div class="track"><div id="bar"></div></div>
+<svg id="board" viewBox="0 0 200 200"></svg>
+<div id="status">Prêt à jouer ?</div>
+<button id="play">▶ Jouer</button>
+</section>
+<section class="card">
+<b>💬 Commentaires simulés</b>
+<div class="row">
+<input id="name" placeholder="Pseudo">
+<input id="answer" placeholder="Réponse">
+</div>
+<button id="send">Envoyer</button>
+</section>
+<section class="card">
+<b>🏆 CLASSEMENT</b>
+<div id="scores"><p>Aucun gagnant pour le moment.</p></div>
+</section>
+<small>DRAW RUSH V3 • Mode simulation</small>
+</main>
+<script>
+var drawings=[
+["maison","M30 90 L100 25 L170 90 M45 80 V170 H155 V80 M85 170 V120 H115 V170 M55 100 H75 V120 H55 Z"],
+["soleil","M100 60 A40 40 0 1 1 99 60 M100 15 V45 M100 155 V185 M15 100 H45 M155 100 H185 M40 40 L60 60 M140 140 L160 160 M40 160 L60 140 M140 60 L160 40"],
+["poisson","M30 100 Q85 20 145 100 Q85 180 30 100 Z M145 100 L180 65 V135 Z M55 90 h2"],
+["chat","M45 75 L40 25 L80 55 Q100 45 120 55 L160 25 L155 75 Q185 160 100 170 Q15 160 45 75 M70 90 h3 M125 90 h3 M90 115 L110 115 L100 125 Z M100 125 Q80 145 70 130 M100 125 Q120 145 130 130 M20 105 L65 115 M135 115 L180 105"],
+["arbre","M85 130 V180 H115 V130 M100 20 Q155 15 150 65 Q190 80 165 120 Q145 145 100 130 Q55 145 35 120 Q10 80 50 65 Q45 15 100 20 Z"],
+["voiture","M25 105 L45 65 H135 L165 105 H180 V145 H20 V105 Z M45 105 H150 M55 145 a18 18 0 1 0 1 0 M145 145 a18 18 0 1 0 1 0"],
+["pomme","M100 65 C30 15 10 110 55 160 Q80 190 100 170 Q120 190 145 160 C190 110 170 15 100 65 M100 65 Q95 35 115 20 M110 40 Q150 5 165 30 Q140 55 110 40"],
+["parapluie","M20 95 Q100 -30 180 95 Q160 75 140 95 Q120 75 100 95 Q80 75 60 95 Q40 75 20 95 M100 30 V160 Q100 190 125 170"],
+["ballon","M100 15 C15 15 20 130 100 145 C180 130 185 15 100 15 Z M100 145 L90 155 H110 Z M100 155 Q130 170 100 190"],
+["glace","M55 90 Q20 35 70 25 Q100 -5 130 25 Q180 35 145 90 Z M55 90 L100 185 L145 90 M75 115 L120 145 M90 100 L130 125"],
+["fleur","M100 60 C50 0 25 65 70 90 C0 100 55 155 100 115 C145 155 200 100 130 90 C175 65 150 0 100 60 M100 75 a20 20 0 1 0 1 0 M100 115 V185 M100 160 Q40 110 50 160 Z"],
+["bateau","M20 125 H180 L150 165 H50 Z M100 25 V125 M100 25 L30 115 H100 M110 40 L170 115 H110"],
+["champignon","M15 100 Q100 -40 185 100 Z M80 100 L70 175 Q100 190 130 175 L120 100 M55 65 a12 12 0 1 0 1 0 M130 60 a15 15 0 1 0 1 0"],
+["coeur","M100 55 C20 -10 -10 85 45 125 L100 180 L155 125 C210 85 180 -10 100 55 Z"],
+["etoile","M100 10 L125 75 L190 75 L140 120 L160 185 L100 145 L40 185 L60 120 L10 75 L75 75 Z"],
+["tasse","M35 65 H145 V130 Q145 170 90 170 Q35 170 35 130 Z M145 80 Q195 65 180 120 Q170 145 145 130 M65 45 Q50 30 65 15 M105 45 Q90 30 105 15"],
+["lunettes","M15 75 H85 V115 Q50 155 15 115 Z M115 75 H185 V115 Q150 155 115 115 Z M85 90 Q100 70 115 90 M15 75 L5 55 M185 75 L195 55"],
+["horloge","M100 15 A85 85 0 1 1 99 15 M100 40 V100 L145 125 M100 25 V35 M100 165 V175 M25 100 H35 M165 100 H175"],
+["velo","M50 105 a40 40 0 1 0 1 0 M150 105 a40 40 0 1 0 1 0 M50 145 L85 75 L120 145 H50 L140 70 L150 145 M70 75 H100 M140 70 L130 45 H160"],
+["fusee","M100 10 Q150 65 135 135 H65 Q50 65 100 10 Z M65 100 L30 155 L65 140 M135 100 L170 155 L135 140 M100 50 a18 18 0 1 0 1 0 M80 145 L100 190 L120 145"],
+["lune","M130 15 A85 85 0 1 0 175 150 Q55 160 130 15 Z"],
+["nuage","M45 145 Q0 145 15 100 Q20 75 50 75 Q55 20 100 35 Q140 25 150 75 Q195 65 190 110 Q190 145 155 145 Z"],
+["eclair","M115 10 L35 110 H90 L65 190 L170 75 H110 Z"],
+["banane","M35 30 Q35 145 165 65 L180 85 Q65 220 20 45 Z M35 30 L30 15 L15 25 L20 45"],
+["carotte","M45 65 Q80 30 115 65 L55 185 Z M75 50 L45 10 M80 50 L90 5 M85 50 L125 15 M60 100 L80 110 M55 130 L70 140"],
+["pizza","M25 40 Q100 0 175 40 L100 185 Z M35 55 Q100 25 165 55 M70 75 a10 10 0 1 0 1 0 M120 90 a10 10 0 1 0 1 0 M95 125 a8 8 0 1 0 1 0"],
+["gateau","M30 85 H170 V165 H30 Z M30 110 Q50 140 70 110 Q90 140 110 110 Q130 140 150 110 L170 110 M60 85 V45 H75 V85 M125 85 V45 H140 V85 M67 40 Q50 20 67 10 Q85 20 67 40 M132 40 Q115 20 132 10 Q150 20 132 40"],
+["cadeau","M25 70 H175 V175 H25 Z M15 45 H185 V70 H15 Z M90 45 V175 M110 45 V175 M100 45 C20 50 40 -10 75 20 Z M100 45 C180 50 160 -10 125 20 Z"],
+["cle","M60 25 a35 35 0 1 0 1 0 M85 85 L175 175 L155 185 L135 165 L120 180 L105 165 L120 150 L70 100"],
+["cadenas","M40 85 H160 V175 H40 Z M65 85 V55 Q100 -10 135 55 V85 M100 115 a10 10 0 1 0 1 0 M100 135 V150"],
+["livre","M100 45 Q55 15 15 35 V155 Q55 135 100 170 Q145 135 185 155 V35 Q145 15 100 45 Z M100 45 V170 M30 65 L80 75 M120 75 L170 65"],
+["crayon","M30 150 L145 35 L170 60 L55 175 L20 185 Z M135 45 L160 70 M30 150 L55 175"],
+["ciseaux","M55 110 a25 25 0 1 0 1 0 M145 110 a25 25 0 1 0 1 0 M70 115 L160 15 L100 95 L40 15 L130 115"],
+["telephone","M55 10 H145 Q155 10 155 25 V175 Q155 190 145 190 H55 Q45 190 45 175 V25 Q45 10 55 10 Z M55 35 H145 V155 H55 Z M90 172 H110"],
+["ordinateur","M25 25 H175 V125 H25 Z M85 125 V155 H115 V125 M55 165 H145"],
+["television","M20 55 H180 V165 H20 Z M35 70 H140 V150 H35 Z M160 90 h2 M160 125 h2 M70 10 L100 55 L140 10"],
+["camera","M20 60 H60 L75 35 H125 L140 60 H180 V165 H20 Z M100 80 a32 32 0 1 0 1 0 M150 75 h15"],
+["micro","M75 20 Q100 0 125 20 V100 Q100 135 75 100 Z M55 80 V105 Q100 165 145 105 V80 M100 140 V180 M65 180 H135"],
+["guitare","M110 100 L165 15 L180 25 L130 115 Q185 170 120 180 Q65 200 40 150 Q20 105 75 100 Q80 65 110 100 M85 130 a15 15 0 1 0 1 0 M85 145 L172 20"],
+["tambour","M30 55 Q100 15 170 55 Q100 95 30 55 Z M30 55 V145 Q100 185 170 145 V55 M30 65 L65 155 L100 75 L135 155 L170 65"],
+["ancre","M100 15 a15 15 0 1 0 1 0 M100 45 V175 M60 75 H140 M20 115 Q20 175 100 175 Q180 175 180 115 M5 130 L20 110 L40 130 M160 130 L180 110 L195 130"],
+["montagne","M10 170 L75 45 L110 100 L145 25 L190 170 Z M50 90 L75 70 L95 90 M125 65 L145 45 L165 65"],
+["volcan","M10 175 L70 70 H130 L190 175 Z M70 70 L100 100 L130 70 M80 60 Q30 30 80 15 M100 60 Q150 30 110 5 M120 60 Q180 40 160 15"],
+["igloo","M15 160 Q15 25 100 25 Q185 25 185 160 Z M75 160 V125 Q100 90 125 125 V160 M30 90 H170 M20 125 H75 M125 125 H180 M100 25 V90"],
+["tente","M15 170 L100 25 L185 170 Z M100 25 V170 M65 170 L100 100 L135 170"],
+["chateau","M20 180 V45 H35 V65 H50 V45 H65 V180 M135 180 V45 H150 V65 H165 V45 H180 V180 Z M65 100 H135 M80 100 V65 H95 V85 H110 V65 H125 V100 M85 180 V145 Q100 120 115 145 V180"],
+["pont","M10 75 H190 M10 100 H190 M30 100 V180 M170 100 V180 M30 155 Q100 65 170 155 M55 75 V35 M145 75 V35 M10 75 Q55 10 100 75 Q145 10 190 75"],
+["train","M15 80 H115 V150 H15 Z M115 100 H180 V150 H115 Z M135 100 V60 H160 V100 M35 95 H65 V120 H35 Z M80 95 H105 V120 H80 Z M45 150 a15 15 0 1 0 1 0 M100 150 a15 15 0 1 0 1 0 M155 150 a15 15 0 1 0 1 0"],
+["avion","M90 20 Q100 0 110 20 L115 80 L185 125 V145 L115 115 V165 L140 180 V190 L100 180 L60 190 V180 L85 165 V115 L15 145 V125 L85 80 Z"],
+["bus","M20 45 H160 Q180 45 180 70 V145 H20 Z M35 60 H70 V100 H35 Z M80 60 H115 V100 H80 Z M125 60 H165 V100 H125 Z M45 145 a18 18 0 1 0 1 0 M145 145 a18 18 0 1 0 1 0"],
+["sous marin","M25 100 Q25 65 70 65 H145 Q185 65 185 110 Q185 150 145 150 H70 Q25 150 25 100 Z M80 65 V40 H120 V65 M100 40 V20 H130 M60 95 a12 12 0 1 0 1 0 M100 95 a12 12 0 1 0 1 0 M140 95 a12 12 0 1 0 1 0 M25 105 L5 85 V135 Z"],
+["robot","M55 25 H145 V85 H55 Z M100 25 V10 M75 50 h5 M120 50 h5 M80 70 H120 M50 95 H150 V155 H50 Z M50 100 L20 145 M150 100 L180 145 M75 155 V190 M125 155 V190"],
+["fantome","M35 180 V85 Q35 15 100 15 Q165 15 165 85 V180 L140 155 L115 180 L90 155 L65 180 L50 155 Z M75 75 a10 10 0 1 0 1 0 M125 75 a10 10 0 1 0 1 0 M100 110 a12 15 0 1 0 1 0"],
+["araignee","M100 65 a35 45 0 1 0 1 0 M100 35 a20 20 0 1 0 1 0 M70 70 L40 45 L15 65 M65 85 L30 75 L5 100 M65 105 L30 115 L5 140 M75 125 L50 150 L30 180 M130 70 L160 45 L185 65 M135 85 L170 75 L195 100 M135 105 L170 115 L195 140 M125 125 L150 150 L170 180"],
+["papillon","M100 70 C20 -10 -20 100 100 115 C0 110 20 200 100 140 M100 70 C180 -10 220 100 100 115 C200 110 180 200 100 140 M100 60 V155 M100 60 L75 25 M100 60 L125 25"],
+["escargot","M65 45 a45 45 0 1 0 1 0 M65 70 a20 20 0 1 0 1 0 M20 135 H120 L140 80 Q170 65 180 100 V150 H20 Z M145 80 L140 45 M170 80 L180 45"],
+["tortue","M25 120 Q45 20 145 75 Q165 95 155 120 Z M155 90 Q195 65 190 115 H155 M45 120 L35 150 H65 L75 120 M115 120 L125 150 H150 L145 120 M25 110 L5 95 M80 55 L65 90 L100 120 L125 85 Z"],
+["serpent","M20 150 C20 70 180 190 180 110 C180 40 30 140 30 60 Q30 15 80 30 L95 50 L80 70 Q55 80 50 60 M70 45 h3 M95 50 L115 45 M115 45 L125 35 M115 45 L125 55"],
+["lapin","M65 75 Q25 -10 60 5 Q90 10 95 65 M105 65 Q110 10 140 5 Q175 -10 135 75 M100 65 C15 65 20 175 100 175 C180 175 185 65 100 65 Z M70 105 h3 M125 105 h3 M90 125 H110 L100 135 Z"],
+["chien","M55 45 Q10 10 15 100 L50 115 M145 45 Q190 10 185 100 L150 115 M100 35 Q30 35 40 125 Q100 195 160 125 Q170 35 100 35 Z M70 80 h3 M125 80 h3 M85 110 Q100 95 115 110 L100 125 Z M100 125 V145"],
+["elephant","M55 45 Q0 20 15 110 Q25 140 55 110 M145 45 Q200 20 185 110 Q175 140 145 110 M100 25 Q40 25 50 105 L75 125 V165 Q100 200 125 165 V125 L150 105 Q160 25 100 25 Z M70 80 h3 M125 80 h3"],
+["pingouin","M100 15 C30 15 25 175 100 175 C175 175 170 15 100 15 Z M100 75 C50 75 50 165 100 165 C150 165 150 75 100 75 Z M75 45 h3 M125 45 h3 M85 60 H115 L100 80 Z M65 170 L40 190 H95 M135 170 L160 190 H105"],
+["hibou","M40 25 L80 50 H120 L160 25 V120 Q100 195 40 120 Z M75 75 a25 25 0 1 0 1 0 M125 75 a25 25 0 1 0 1 0 M100 90 L85 110 H115 Z M70 150 V180 M130 150 V180"],
+["couronne","M25 45 L65 85 L100 20 L135 85 L175 45 L155 155 H45 Z M45 135 H155"],
+["diamant","M45 30 H155 L190 80 L100 185 L10 80 Z M10 80 H190 M45 30 L65 80 L100 185 L135 80 L155 30 M65 80 L100 30 L135 80"],
+["sablier","M40 20 H160 M40 180 H160 M50 20 Q50 65 100 100 Q150 135 150 180 M150 20 Q150 65 100 100 Q50 135 50 180 M60 165 L100 130 L140 165 Z"],
+["bougie","M70 75 H130 V180 H70 Z M100 75 V55 M100 55 Q65 35 100 5 Q135 35 100 55 Z M85 80 V120"],
+["brosse a dents","M20 90 H145 Q185 90 185 110 Q185 125 145 125 H20 Z M25 90 V55 M35 90 V55 M45 90 V55 M55 90 V55 M65 90 V55 M75 90 V55"],
+["marteau","M20 30 H135 V75 H20 Z M65 75 H95 V185 H65 Z M135 30 L180 15 V90 L135 75"],
+["gomme","M30 110 L110 30 L170 90 L90 170 Z M65 75 L125 135 M90 170 H175"]
+];
+
+var board=document.getElementById("board");
+var play=document.getElementById("play");
+var status=document.getElementById("status");
+var time=document.getElementById("time");
+var bar=document.getElementById("bar");
+var round=document.getElementById("round");
+var scores=document.getElementById("scores");
+var bag=[],points={},current=null;
+var running=false,active=false;
+var number=0,frame=0,next=0;
+var ns="http://www.w3.org/2000/svg";
+
+function normalize(s){
+return s.toLowerCase().normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.replace(/^(un|une|le|la|des)\s+/,"")
+.trim();
+}
+
+function shuffle(){
+bag=drawings.slice();
+for(var i=bag.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1));
+var tmp=bag[i];bag[i]=bag[j];bag[j]=tmp;
+}
+}
+
+function startRound(){
+if(!running)return;
+cancelAnimationFrame(frame);
+clearTimeout(next);
+if(!bag.length)shuffle();
+current=bag.pop();
+number++;
+active=true;
+round.textContent="MANCHE "+number;
+status.textContent="Quel est ce dessin ?";
+board.innerHTML="";
+var path=document.createElementNS(ns,"path");
+path.setAttribute("d",current[1]);
+path.setAttribute("fill","none");
+path.setAttribute("stroke","#242039");
+path.setAttribute("stroke-width","3.5");
+path.setAttribute("stroke-linecap","round");
+path.setAttribute("stroke-linejoin","round");
+board.appendChild(path);
+var length=path.getTotalLength();
+path.style.strokeDasharray=length+" "+length;
+path.style.strokeDashoffset=length;
+var start=performance.now();
+
+function tick(now){
+if(!active||!running)return;
+var elapsed=now-start;
+var progress=Math.min(elapsed/24000,1);
+path.style.strokeDashoffset=length*(1-progress);
+var remaining=Math.max(0,30-elapsed/1000);
+time.textContent=Math.ceil(remaining)+" s";
+bar.style.width=(remaining/30*100)+"%";
+if(remaining<=0){
+finish(null);
+}else{
+frame=requestAnimationFrame(tick);
+}
+}
+frame=requestAnimationFrame(tick);
+}
+
+function finish(winner){
+if(!active)return;
+active=false;
+cancelAnimationFrame(frame);
+var p=board.querySelector("path");
+if(p)p.style.strokeDashoffset=0;
+if(winner){
+points[winner]=(points[winner]||0)+100;
+status.textContent="🎉 Bravo "+winner+" ! +100 points • "+current[0];
+updateScores();
+}else{
+status.textContent="La réponse était : "+current[0];
+}
+next=setTimeout(startRound,4000);
+}
+
+function updateScores(){
+scores.innerHTML="";
+Object.keys(points).sort(function(a,b){
+return points[b]-points[a];
+}).slice(0,5).forEach(function(name,i){
+var row=document.createElement("div");
+row.className="score";
+var left=document.createElement("span");
+var right=document.createElement("b");
+left.textContent=(i+1)+". "+name;
+right.textContent=points[name]+" pts";
+row.appendChild(left);
+row.appendChild(right);
+scores.appendChild(row);
+});
+}
+
+function submit(){
+if(!active)return;
+var name=document.getElementById("name").value.trim();
+var input=document.getElementById("answer");
+var answer=normalize(input.value);
+if(!name||!answer)return;
+input.value="";
+if(answer===normalize(current[0])){
+finish(name);
+}else{
+status.textContent="Pas encore trouvé ! Continuez…";
+}
+}
+
+play.addEventListener("click",function(){
+if(running)return;
+running=true;
+play.disabled=true;
+play.textContent="● Partie en cours";
+startRound();
+});
+document.getElementById("send").addEventListener("click",submit);
+document.getElementById("answer").addEventListener("keydown",function(e){
+if(e.key==="Enter")submit();
+});
+</script>
+</body>
+</html>
